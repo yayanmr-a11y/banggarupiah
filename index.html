@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bangga Rupiah - Media Pembelajaran</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        /* Custom animation classes untuk meniru animate-in dari tailwind-animate */
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        @keyframes slideInFromBottom { from { transform: translateY(20px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+        @keyframes zoomIn { from { transform: scale(0.95); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+        
+        .animate-fade-in { animation: fadeIn 0.7s ease-out forwards; }
+        .animate-slide-in { animation: slideInFromBottom 0.5s ease-out forwards; }
+        .animate-zoom-in { animation: zoomIn 0.5s ease-out forwards; }
+    </style>
+</head>
+<body class="min-h-screen bg-slate-50 font-sans text-slate-900">
+
+    <!-- Navigation -->
+    <nav class="bg-white shadow-sm sticky top-0 z-50 border-b">
+        <div class="max-w-4xl mx-auto px-4 h-16 flex items-center justify-between">
+            <div class="flex items-center space-x-2 cursor-pointer" onclick="navigate('home')">
+                <div class="bg-red-600 p-2 rounded-lg">
+                    <i data-lucide="heart" class="text-white w-5 h-5 fill-current"></i>
+                </div>
+                <span class="font-bold text-lg hidden sm:block">Bangga Rupiah</span>
+            </div>
+            <div class="flex space-x-2 items-center" id="nav-buttons">
+                <!-- Nav buttons will be rendered here -->
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content Area -->
+    <main id="app-content" class="max-w-4xl mx-auto px-4 py-8">
+        <!-- Content injected via JS -->
+    </main>
+
+    <!-- Footer -->
+    <footer class="max-w-4xl mx-auto px-4 py-12 text-center border-t mt-12">
+        <div class="space-y-2">
+            <p class="font-black text-slate-800 tracking-tight text-lg uppercase">MUHAMMAD YANDRI, S.Pd., M.Pd.</p>
+            <p class="text-sm text-slate-400 font-bold uppercase tracking-widest">SMP NEGERI SATU ATAP KUALA SEBATU</p>
+            <div class="flex justify-center gap-1 pt-6 opacity-20">
+                <div class="w-1.5 h-1.5 bg-slate-900 rounded-full"></div>
+                <div class="w-1.5 h-1.5 bg-slate-900 rounded-full"></div>
+                <div class="w-1.5 h-1.5 bg-slate-900 rounded-full"></div>
+                <div class="w-1.5 h-1.5 bg-slate-900 rounded-full"></div>
+                <div class="w-1.5 h-1.5 bg-slate-900 rounded-full"></div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- JavaScript Application Logic -->
+    <script>
+        // --- State Management ---
+        let currentPage = 'home';
+        let isFullscreen = false;
+        
+        // Quiz State
+        let quizState = {
+            started: false,
+            score: 0,
+            currentQuestion: 0,
+            showResult: false,
+            selectedAnswer: null,
+            isAnswerChecked: false
+        };
+
+        // --- Data ---
+        const pillars = [
+            {
+                id: 'kedaulatan',
+                title: 'Simbol Kedaulatan',
+                icon: 'shield-check',
+                description: 'Rupiah adalah identitas bangsa Indonesia yang sejajar dengan bendera Merah Putih dan lagu Indonesia Raya.',
+                imageUrl: 'https://i.postimg.cc/Jzb0XK7K/Simbol-Kedaulatan.png',
+                details: [
+                    'Menggunakan gambar Pahlawan Nasional sebagai bentuk penghormatan.',
+                    'Lambang Garuda Pancasila tercetak jelas sebagai simbol negara.',
+                    'Satu-satunya mata uang yang sah di seluruh wilayah NKRI.'
+                ]
+            },
+            {
+                id: 'pembayaran',
+                title: 'Alat Pembayaran Sah',
+                icon: 'coins',
+                description: 'Hanya Rupiah yang boleh digunakan untuk transaksi di dalam negeri sesuai amanat Undang-Undang.',
+                imageUrl: 'https://i.postimg.cc/6pL6q3Ys/Alat-Pembayaran-Sah.png',
+                details: [
+                    'Kewajiban menggunakan Rupiah untuk semua transaksi domestik.',
+                    'Menjaga nilai tukar Rupiah membantu kestabilan ekonomi.',
+                    'Menerima Rupiah berarti mendukung kemandirian ekonomi bangsa.'
+                ]
+            },
+            {
+                id: 'pemersatu',
+                title: 'Pemersatu Bangsa',
+                icon: 'map',
+                description: 'Lembaran Rupiah bercerita tentang kekayaan alam dan budaya dari Sabang sampai Merauke.',
+                imageUrl: 'https://i.postimg.cc/kM0tt2FJ/Pemersatu-bangsa.png',
+                details: [
+                    'Menampilkan keindahan alam Nusantara yang mempesona.',
+                    'Menonjolkan keragaman tarian dan adat istiadat daerah.',
+                    'Motif batik dan tenun sebagai pengikat identitas budaya.'
+                ]
+            }
+        ];
+
+        const quizQuestions = [
+            {
+                question: "Mengapa Rupiah disebut sebagai Simbol Kedaulatan?",
+                options: [
+                    "Karena warnanya cerah dan menarik",
+                    "Karena memuat gambar pahlawan dan lambang negara Garuda Pancasila",
+                    "Karena nilainya bisa ditukar dengan mata uang asing",
+                    "Karena terbuat dari bahan kertas yang mahal"
+                ],
+                answer: 1,
+                rationale: "Sesuai Undang-Undang, Rupiah sejajar dengan Bendera Merah Putih dan Lagu Kebangsaan sebagai simbol identitas dan kedaulatan negara Republik Indonesia."
+            },
+            {
+                question: "Apa yang harus kita lakukan untuk menunjukkan rasa bangga terhadap Rupiah dalam kehidupan sehari-hari?",
+                options: [
+                    "Melipat uang agar muat di dompet kecil",
+                    "Mencoret-coret uang sebagai tanda pengenal",
+                    "Merawat fisik uang agar tidak rusak dengan prinsip 5J",
+                    "Menyimpan uang terus-menerus tanpa menggunakannya"
+                ],
+                answer: 2,
+                rationale: "Menerapkan prinsip 5J (Jangan dilipat, dicoret, distapler, diremas, dibasahi) adalah bukti nyata dan sederhana bahwa kita menghargai mata uang bangsa kita."
+            },
+            {
+                question: "Manakah pernyataan yang paling tepat mengenai Rupiah sebagai Alat Pembayaran yang Sah?",
+                options: [
+                    "Rupiah wajib digunakan dalam setiap transaksi di seluruh wilayah NKRI",
+                    "Rupiah hanya digunakan untuk membayar pajak ke negara",
+                    "Kita boleh menggunakan mata uang asing jika pembelinya turis asing",
+                    "Rupiah hanya sah digunakan di kota-kota besar saja"
+                ],
+                answer: 0,
+                rationale: "Hukum di Indonesia mewajibkan penggunaan Rupiah untuk seluruh transaksi domestik (dalam negeri) demi menjaga stabilitas dan kedaulatan ekonomi bangsa."
+            },
+            {
+                question: "Apa makna dari ditampilkannya gambar keindahan alam dan budaya pada lembaran Rupiah?",
+                options: [
+                    "Untuk membuat desain uang menjadi lebih rumit dipalsukan",
+                    "Sebagai ajang promosi pariwisata ke luar negeri saja",
+                    "Menunjukkan bahwa Rupiah adalah pemersatu keberagaman bangsa",
+                    "Karena tidak ada lagi gambar pahlawan yang bisa digunakan"
+                ],
+                answer: 2,
+                rationale: "Rupiah bukan sekadar alat tukar. Gambar kekayaan alam, budaya, dan tarian Nusantara pada Rupiah berfungsi sebagai pengikat identitas yang menyatukan bangsa dari Sabang sampai Merauke."
+            },
+            {
+                question: "Apa dampak positif utama jika masyarakat Indonesia selalu konsisten bertransaksi menggunakan Rupiah?",
+                options: [
+                    "Mendapatkan diskon besar dari semua penjual",
+                    "Membuat dompet menjadi lebih tebal dan berat",
+                    "Mendukung kemandirian dan kestabilan nilai tukar Rupiah",
+                    "Menaikkan harga kebutuhan pokok di pasar tradisional"
+                ],
+                answer: 2,
+                rationale: "Konsisten menggunakan dan mencintai Rupiah akan memperkuat nilai tukarnya di mata dunia, yang pada akhirnya akan menopang fondasi dan kemandirian ekonomi nasional."
+            }
+        ];
+
+        // --- Core Functions ---
+        function navigate(page) {
+            currentPage = page;
+            render();
+        }
+
+        function toggleFullscreen() {
+            if (!document.fullscreenElement) {
+                document.documentElement.requestFullscreen().catch((err) => {
+                    console.log(`Error attempting to enable fullscreen: ${err.message}`);
+                });
+            } else {
+                if (document.exitFullscreen) {
+                    document.exitFullscreen();
+                }
+            }
+        }
+
+        document.addEventListener('fullscreenchange', () => {
+            isFullscreen = !!document.fullscreenElement;
+            renderNav(); // Update icon
+        });
+
+        // --- Quiz Functions ---
+        function startQuiz() {
+            quizState.started = true;
+            render();
+        }
+
+        function handleAnswer(index) {
+            if (quizState.isAnswerChecked) return;
+
+            quizState.selectedAnswer = index;
+            quizState.isAnswerChecked = true;
+
+            if (index === quizQuestions[quizState.currentQuestion].answer) {
+                quizState.score += 1;
+            }
+            render();
+        }
+
+        function handleNextQuestion() {
+            quizState.selectedAnswer = null;
+            quizState.isAnswerChecked = false;
+
+            if (quizState.currentQuestion + 1 < quizQuestions.length) {
+                quizState.currentQuestion += 1;
+            } else {
+                quizState.showResult = true;
+            }
+            render();
+        }
+
+        function resetQuiz() {
+            quizState = {
+                started: false,
+                score: 0,
+                currentQuestion: 0,
+                showResult: false,
+                selectedAnswer: null,
+                isAnswerChecked: false
+            };
+            render();
+        }
+
+        // --- Render Functions ---
+        function renderNav() {
+            const navContainer = document.getElementById('nav-buttons');
+            navContainer.innerHTML = `
+                <button onclick="navigate('home')" class="p-2 rounded-xl transition-all ${currentPage === 'home' ? 'bg-red-50 text-red-600' : 'text-slate-400'}">
+                    <i data-lucide="home" class="w-5 h-5"></i>
+                </button>
+                <button onclick="navigate('learn')" class="p-2 rounded-xl transition-all ${currentPage === 'learn' ? 'bg-red-50 text-red-600' : 'text-slate-400'}">
+                    <i data-lucide="book-open" class="w-5 h-5"></i>
+                </button>
+                <button onclick="navigate('quiz')" class="p-2 rounded-xl transition-all ${currentPage === 'quiz' ? 'bg-red-50 text-red-600' : 'text-slate-400'}">
+                    <i data-lucide="trophy" class="w-5 h-5"></i>
+                </button>
+                <div class="w-px h-6 bg-slate-200 my-auto mx-1"></div>
+                <button onclick="toggleFullscreen()" class="p-2 rounded-xl transition-all text-slate-400 hover:bg-slate-100" title="Layar Penuh">
+                    <i data-lucide="${isFullscreen ? 'minimize' : 'maximize'}" class="w-5 h-5"></i>
+                </button>
+            `;
+        }
+
+        function renderHome() {
+            const pillarsHtml = pillars.map(p => `
+                <div class="bg-white p-6 rounded-3xl border border-slate-100 shadow-sm">
+                    <div class="w-12 h-12 bg-slate-50 rounded-2xl flex items-center justify-center mx-auto mb-4 text-red-600">
+                        <i data-lucide="${p.icon}"></i>
+                    </div>
+                    <h3 class="font-bold">${p.title}</h3>
+                </div>
+            `).join('');
+
+            return `
+                <div class="space-y-12 animate-fade-in text-center py-12">
+                    <div class="space-y-4">
+                        <h1 class="text-5xl font-black text-slate-900 leading-tight">
+                            Bangga <span class="text-red-600">Rupiah</span>
+                        </h1>
+                        <p class="text-xl text-slate-500 max-w-xl mx-auto">
+                            Media Pembelajaran Interaktif untuk Siswa SMPN Satu Atap Kuala Sebatu.
+                        </p>
+                    </div>
+                    <div class="flex justify-center gap-4">
+                        <button onclick="navigate('learn')" class="bg-red-600 hover:bg-red-700 text-white px-10 py-4 rounded-2xl font-bold shadow-xl shadow-red-100 flex items-center gap-2 transition-all hover:scale-105">
+                            Mulai Belajar <i data-lucide="chevron-right" class="w-5 h-5"></i>
+                        </button>
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4 pt-10">
+                        ${pillarsHtml}
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderLearn() {
+            const pillarsHtml = pillars.map(p => `
+                <div class="bg-white rounded-[2.5rem] shadow-xl shadow-slate-200/50 overflow-hidden border border-slate-100 flex flex-col">
+                    <div class="w-full bg-[#fdfbf7] overflow-hidden flex justify-center border-b border-slate-100">
+                        <img src="${p.imageUrl}" alt="${p.title}" class="w-full h-auto object-contain hover:scale-[1.02] transition-transform duration-700" />
+                    </div>
+                    <div class="p-8 md:p-10 space-y-6">
+                        <div class="flex items-center gap-4">
+                            <div class="bg-slate-50 p-3 rounded-2xl text-red-600">
+                                <i data-lucide="${p.icon}"></i>
+                            </div>
+                            <h3 class="text-2xl font-bold text-slate-800">${p.title}</h3>
+                        </div>
+                        <p class="text-slate-600 leading-relaxed text-lg">${p.description}</p>
+                        <div class="grid md:grid-cols-2 gap-4">
+                            ${p.details.map(detail => `
+                                <div class="flex items-start gap-3 text-slate-700 bg-slate-50 p-4 rounded-2xl">
+                                    <i data-lucide="check-circle-2" class="text-green-500 mt-1 flex-shrink-0 w-[18px] h-[18px]"></i>
+                                    <span class="text-sm font-medium">${detail}</span>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+
+            const j5Html = ['Jangan Dilipat', 'Jangan Dicoret', 'Jangan Distapler', 'Jangan Diremas', 'Jangan Dibasahi'].map((j, idx) => `
+                <div class="bg-white/10 p-5 rounded-3xl text-center border border-white/20 backdrop-blur-sm transition-transform hover:scale-105">
+                    <div class="w-10 h-10 bg-white text-red-600 rounded-full flex items-center justify-center font-black mx-auto mb-4 shadow-lg text-lg">
+                        ${idx + 1}
+                    </div>
+                    <p class="text-xs font-bold uppercase leading-tight tracking-wide">${j}</p>
+                </div>
+            `).join('');
+
+            return `
+                <div class="space-y-8 animate-slide-in">
+                    <header class="space-y-2 text-center md:text-left">
+                        <h2 class="text-3xl font-bold text-slate-800">Materi Pembelajaran</h2>
+                        <p class="text-slate-500 text-lg">Pelajari alasan mengapa Rupiah adalah identitas bangsa kita.</p>
+                    </header>
+
+                    <div class="space-y-10">
+                        ${pillarsHtml}
+                    </div>
+
+                    <div class="bg-red-600 text-white p-10 rounded-[3rem] space-y-8 shadow-2xl shadow-red-200 mt-12">
+                        <div class="text-center md:text-left space-y-2">
+                            <h3 class="text-3xl font-black flex items-center justify-center md:justify-start gap-3">
+                                <i data-lucide="alert-circle" class="w-8 h-8"></i> RAWAT DENGAN 5J
+                            </h3>
+                            <p class="opacity-90 text-lg font-medium">Salah satu bentuk nyata kebanggaan adalah menjaga fisik Rupiah.</p>
+                        </div>
+                        <div class="grid grid-cols-2 md:grid-cols-5 gap-4">
+                            ${j5Html}
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderQuiz() {
+            if (!quizState.started) {
+                return `
+                    <div class="max-w-2xl mx-auto py-10 animate-fade-in">
+                        <div class="bg-white p-12 rounded-[3rem] shadow-xl text-center space-y-8 border border-slate-100">
+                            <div class="w-24 h-24 bg-yellow-100 rounded-full flex items-center justify-center mx-auto shadow-inner text-yellow-600">
+                                <i data-lucide="trophy" class="w-12 h-12"></i>
+                            </div>
+                            <div class="space-y-2">
+                                <h2 class="text-3xl font-bold text-slate-800">Kuis Patriot Rupiah</h2>
+                                <p class="text-slate-500 text-lg">Buktikan pemahamanmu sebagai warga negara yang bangga.</p>
+                            </div>
+                            <button onclick="startQuiz()" class="w-full bg-slate-900 text-white py-5 rounded-2xl font-bold text-xl hover:bg-slate-800 transition-all active:scale-95 shadow-xl">
+                                Mulai Kuis
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }
+
+            if (quizState.showResult) {
+                return `
+                    <div class="max-w-2xl mx-auto py-10">
+                        <div class="bg-white p-12 rounded-[3rem] shadow-xl text-center space-y-8 animate-zoom-in border border-slate-100">
+                            <div class="text-8xl font-black text-red-600">${Math.round((quizState.score / quizQuestions.length) * 100)}</div>
+                            <div class="space-y-2">
+                                <h2 class="text-2xl font-bold text-slate-800">Hasil Akhir</h2>
+                                <p class="text-slate-500 text-lg">Bagus! Kamu menjawab ${quizState.score} dari ${quizQuestions.length} soal dengan benar.</p>
+                            </div>
+                            <button onclick="resetQuiz()" class="w-full bg-red-600 text-white py-4 rounded-2xl font-bold hover:bg-red-700 transition-colors shadow-lg">
+                                Coba Lagi
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }
+
+            const currentQ = quizQuestions[quizState.currentQuestion];
+            const optionsHtml = currentQ.options.map((option, idx) => {
+                let optionClass = "group flex items-center text-left p-5 rounded-2xl border-2 transition-all w-full ";
+                let spanClass = "w-10 h-10 rounded-xl flex items-center justify-center font-bold mr-4 transition-colors ";
+                let trailingIcon = "";
+
+                if (!quizState.isAnswerChecked) {
+                    optionClass += "border-slate-100 hover:border-red-600 hover:bg-red-50 cursor-pointer";
+                    spanClass += "bg-slate-50 text-slate-700 group-hover:bg-red-600 group-hover:text-white";
+                } else {
+                    if (idx === currentQ.answer) {
+                        optionClass += "border-green-500 bg-green-50 text-green-800";
+                        spanClass += "bg-green-600 text-white";
+                        trailingIcon = `<i data-lucide="check-circle-2" class="text-green-600 ml-auto"></i>`;
+                    } else if (idx === quizState.selectedAnswer) {
+                        optionClass += "border-red-500 bg-red-50 text-red-800";
+                        spanClass += "bg-red-600 text-white";
+                        trailingIcon = `<i data-lucide="x-circle" class="text-red-600 ml-auto"></i>`;
+                    } else {
+                        optionClass += "border-slate-100 opacity-50 cursor-default";
+                        spanClass += "bg-slate-50 text-slate-700";
+                    }
+                }
+
+                return `
+                    <button onclick="handleAnswer(${idx})" ${quizState.isAnswerChecked ? 'disabled' : ''} class="${optionClass}">
+                        <span class="${spanClass}">
+                            ${String.fromCharCode(65 + idx)}
+                        </span>
+                        <span class="flex-1 font-semibold">${option}</span>
+                        ${trailingIcon}
+                    </button>
+                `;
+            }).join('');
+
+            let rationaleHtml = '';
+            if (quizState.isAnswerChecked) {
+                const isCorrect = quizState.selectedAnswer === currentQ.answer;
+                const titleColor = isCorrect ? 'text-green-600' : 'text-red-600';
+                const titleIcon = isCorrect ? 'check-circle-2' : 'x-circle';
+                const titleText = isCorrect ? 'Jawaban Benar!' : 'Jawaban Kurang Tepat';
+                const btnText = quizState.currentQuestion + 1 < quizQuestions.length ? 'Pertanyaan Selanjutnya' : 'Lihat Hasil Akhir';
+
+                rationaleHtml = `
+                    <div class="mt-6 p-6 rounded-2xl bg-slate-50 border border-slate-200 animate-slide-in">
+                        <h4 class="text-lg font-bold flex items-center gap-2 ${titleColor}">
+                            <i data-lucide="${titleIcon}"></i> ${titleText}
+                        </h4>
+                        <p class="mt-3 text-slate-700 font-bold text-sm uppercase tracking-wide">Penjelasan:</p>
+                        <p class="mt-1 text-slate-600 leading-relaxed">${currentQ.rationale}</p>
+                        
+                        <button onclick="handleNextQuestion()" class="mt-6 w-full bg-slate-900 text-white py-4 rounded-xl font-bold hover:bg-slate-800 transition-colors flex items-center justify-center gap-2">
+                            ${btnText} <i data-lucide="chevron-right" class="w-5 h-5"></i>
+                        </button>
+                    </div>
+                `;
+            }
+
+            return `
+                <div class="max-w-2xl mx-auto py-10 animate-fade-in">
+                    <div class="space-y-6">
+                        <div class="flex justify-between items-end">
+                            <span class="font-bold text-slate-400 uppercase text-xs tracking-widest">Pertanyaan ${quizState.currentQuestion + 1} dari ${quizQuestions.length}</span>
+                            <span class="font-bold text-red-600 text-sm">Skor: ${quizState.score}</span>
+                        </div>
+                        <div class="bg-white p-10 rounded-[2.5rem] shadow-sm border border-slate-100 space-y-8">
+                            <h3 class="text-2xl font-bold text-slate-800 leading-snug">${currentQ.question}</h3>
+                            <div class="grid gap-3">
+                                ${optionsHtml}
+                            </div>
+                            ${rationaleHtml}
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        // --- Main Render Logic ---
+        function render() {
+            renderNav();
+            
+            const contentContainer = document.getElementById('app-content');
+            
+            if (currentPage === 'home') {
+                contentContainer.innerHTML = renderHome();
+            } else if (currentPage === 'learn') {
+                contentContainer.innerHTML = renderLearn();
+            } else if (currentPage === 'quiz') {
+                contentContainer.innerHTML = renderQuiz();
+            }
+
+            // Initialize Lucide icons for dynamically added HTML
+            lucide.createIcons();
+        }
+
+        // Initialize App
+        document.addEventListener('DOMContentLoaded', () => {
+            render();
+        });
+
+    </script>
+</body>
+</html>
